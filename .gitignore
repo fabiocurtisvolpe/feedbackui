@@ -1,4 +1,5 @@
 # IDE and Editor
+.angular/
 .idea/
 .vscode/
 *.swp
