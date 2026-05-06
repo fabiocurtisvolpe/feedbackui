@@ -1,0 +1,138 @@
+<div class="page">
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-inner">
+      <span class="logo-mark">✦</span>
+      <h1 class="logo-text">Avaliação</h1>
+    </div>
+  </header>
+
+  <main class="main">
+
+    <!-- FORM SECTION -->
+    <section class="card form-card" [class.hidden]="state() === 'success'">
+
+      <div class="card-header">
+        <h2 class="card-title">Deixe sua avaliação</h2>
+        <p class="card-subtitle">Sua opinião é importante para nós.</p>
+      </div>
+
+      <!-- Description -->
+      <div class="field">
+        <label class="label" for="descricao">Descrição</label>
+        <textarea
+          id="descricao"
+          class="textarea"
+          [(ngModel)]="descricao"
+          placeholder="Descreva sua experiência..."
+          rows="4"
+          [disabled]="state() === 'sending'"
+        ></textarea>
+      </div>
+
+      <!-- Nota selector -->
+      <div class="field">
+        <label class="label">Nota <span class="label-hint">(0 a 10)</span></label>
+        <div class="nota-grid">
+          @for (n of notas; track n) {
+            <button
+              class="nota-btn"
+              [class.selected]="nota() === n"
+              [class.danger]="n <= 3"
+              [class.warn]="n >= 4 && n <= 6"
+              [class.good]="n >= 7"
+              (click)="selectNota(n)"
+              [disabled]="state() === 'sending'"
+              type="button"
+            >{{ n }}</button>
+          }
+        </div>
+      </div>
+
+      <!-- Selected nota display -->
+      @if (nota() !== null) {
+        <div class="nota-badge" [class]="'nota-badge--' + notaColor()">
+          Nota selecionada: <strong>{{ nota() }}</strong>
+          @if (nota()! <= 3) { — Ruim }
+          @else if (nota()! <= 6) { — Regular }
+          @else { — Bom }
+        </div>
+      }
+
+      <!-- Error message -->
+      @if (state() === 'error') {
+        <div class="alert alert--error">
+          <span class="alert-icon">⚠</span>
+          {{ errorMsg() }}
+        </div>
+      }
+
+      <!-- Submit -->
+      <button
+        class="btn-submit"
+        [disabled]="!canSubmit"
+        (click)="submit()"
+        type="button"
+      >
+        @if (state() === 'sending') {
+          <span class="spinner"></span> Enviando...
+        } @else {
+          Enviar avaliação
+        }
+      </button>
+
+    </section>
+
+    <!-- SUCCESS + CHART SECTION -->
+    @if (state() === 'success') {
+      <section class="success-section">
+
+        <div class="success-badge">
+          <span class="success-icon">✓</span>
+          <div>
+            <p class="success-title">Avaliação enviada!</p>
+            <p class="success-sub">Obrigado pelo seu feedback.</p>
+          </div>
+        </div>
+
+        @if (intervalos()) {
+          <div class="card chart-card">
+            <div class="card-header">
+              <h2 class="card-title">Distribuição de notas</h2>
+              <p class="card-subtitle">Resumo de todas as avaliações recebidas.</p>
+            </div>
+
+            <!-- Stats row -->
+            <div class="stats-row">
+              <div class="stat stat--danger">
+                <span class="stat-value">{{ intervalos()!['0_3'] }}</span>
+                <span class="stat-label">Ruim (0–3)</span>
+              </div>
+              <div class="stat stat--warn">
+                <span class="stat-value">{{ intervalos()!['4_6'] }}</span>
+                <span class="stat-label">Regular (4–6)</span>
+              </div>
+              <div class="stat stat--good">
+                <span class="stat-value">{{ intervalos()!['7_10'] }}</span>
+                <span class="stat-label">Bom (7–10)</span>
+              </div>
+            </div>
+
+            <!-- Chart -->
+            <div class="chart-wrapper">
+              <canvas #chartCanvas></canvas>
+            </div>
+          </div>
+        }
+
+        <button class="btn-reset" (click)="resetForm()" type="button">
+          Nova avaliação
+        </button>
+
+      </section>
+    }
+
+  </main>
+
+</div>
